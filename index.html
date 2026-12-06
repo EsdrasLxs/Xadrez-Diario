@@ -139,5 +139,15 @@ $("startDate").addEventListener("change",e=>{if(!e.target.value)return;startDate
 $("today").addEventListener("click",()=>{startDate=todayISO();localStorage.setItem("chessStartDate",startDate);$("startDate").value=startDate;selected=0;render()});
 render();
 </script>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js")
+        .then(() => console.log("Aplicativo pronto para uso offline!"))
+        .catch((error) => console.error("Erro no Service Worker:", error));
+    });
+  }
+</script>
 </body>
 </html>
