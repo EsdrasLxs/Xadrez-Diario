@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#17251f">
+<title>Xadrez Diário · Plano de 20 semanas</title>
+<style>
+:root{color-scheme:dark;--bg:#101713;--panel:#1b2821;--muted:#aebdb3;--text:#f2f6f2;--accent:#b6dc91;--line:#34463a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:auto;padding:24px 16px 48px}h1{font-size:1.65rem;margin:0 0 6px}h2{font-size:1.08rem;margin:0 0 8px}
+p{margin:6px 0;color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.kicker{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);font-weight:700}
+.day{font-size:2rem;font-weight:800;margin:4px 0}.theme{font-size:1.3rem;font-weight:750;margin:4px 0 8px}
+button,a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:0;border-radius:11px;padding:11px 14px;font-weight:750;font-size:.96rem;cursor:pointer}
+.primary{background:var(--accent);color:#17251f}.secondary{background:#2b3b31;color:var(--text);border:1px solid #526457}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+label{display:block;color:var(--muted);font-size:.9rem;margin-bottom:6px}input{background:#101713;color:var(--text);border:1px solid #526457;border-radius:9px;padding:10px;font:inherit}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.progress{height:9px;background:#34463a;border-radius:99px;overflow:hidden;margin:12px 0}.bar{height:100%;background:var(--accent);width:0;transition:width .2s}
+.list{display:grid;gap:8px}.item{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#17221b}
+.item.current{border-color:var(--accent);background:#233329}.item.done .name{text-decoration:line-through;color:var(--muted)}
+.item button{padding:7px 10px;font-size:.85rem}.num{color:var(--accent);font-weight:800;min-width:38px}.name{flex:1}.small{font-size:.85rem;color:var(--muted)}
+.checkrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.checkrow:last-child{border-bottom:0}
+.checkrow input{width:20px;height:20px;accent-color:#b6dc91}.checkrow label{margin:0;flex:1}
+.badge{font-size:.78rem;color:var(--accent);border:1px solid #526457;border-radius:99px;padding:3px 8px}
+details summary{cursor:pointer;font-weight:700;padding:4px 0}
+footer{font-size:.82rem;color:var(--muted);margin-top:22px}
+@media(min-width:600px){main{padding-top:36px}.day{font-size:2.4rem}}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">Plano de 20 semanas · Lichess</div>
+  <h1>Seu treino diário de xadrez</h1>
+  <p>Um tema por semana. Treine de segunda a sábado e use o domingo para revisar e misturar os padrões.</p>
+
+  <section class="panel">
+    <div class="row">
+      <div><div class="kicker" id="weekLabel">Semana 1 de 20</div><div class="day" id="dayLabel">Dia 1 de 6</div></div>
+      <div class="small" id="dateLabel"></div>
+    </div>
+    <div class="theme" id="theme">Peças penduradas</div>
+    <p id="description">Identificar peças sem defesa ou insuficientemente defendidas.</p>
+    <div class="row" style="margin-top:12px"><strong id="dailyGoal">Meta de hoje: 15 exercícios</strong><span class="badge" id="dayStatus">Pendente</span></div>
+    <div class="actions" id="links"></div>
+    <div class="actions">
+      <button class="primary" id="completeDay">Marcar treino de hoje como concluído ✓</button>
+      <button class="secondary" id="completeSunday" hidden>Marcar revisão concluída ✓</button>
+    </div>
+    <div class="progress"><div class="bar" id="weekBar"></div></div>
+    <div class="row small"><span id="weekProgress">0 de 6 dias concluídos</span><span id="totalProgress">0 de 120 dias</span></div>
+  </section>
+
+  <section class="panel">
+    <div class="row">
+      <h2>Configurar o início do plano</h2>
+      <button class="secondary" id="today">Começar a partir de hoje</button>
+    </div>
+    <label for="startDate">Qual será a data do primeiro dia do plano?</label>
+    <input type="date" id="startDate">
+    <p class="small">Escolha a data em que deseja iniciar. O site calcula automaticamente a semana e o dia do treino.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Meta semanal</h2>
+    <p><strong>Segunda a sábado:</strong> 15 exercícios por dia (90 na semana).</p>
+    <p><strong>Domingo:</strong> 5 a 10 exercícios misturados e revisão dos erros.</p>
+    <p class="small">Priorize calcular a sequência inteira. Não conte um acerto por chute como aprendizado.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Calendário das 20 semanas</h2>
+    <p>Toque em uma semana para ver o tema e abrir os exercícios correspondentes.</p>
+    <div class="list" id="weekList"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Revisão semanal</h2>
+    <div class="checkrow"><input type="checkbox" id="reviewMixed"><label for="reviewMixed">Fiz de 5 a 10 exercícios misturados no domingo</label></div>
+    <div class="checkrow"><input type="checkbox" id="reviewErrors"><label for="reviewErrors">Revisei os exercícios que errei</label></div>
+    <div class="checkrow"><input type="checkbox" id="reviewGames"><label for="reviewGames">Analisei pelo menos uma partida minha</label></div>
+    <p class="small">Essas marcações ficam salvas neste navegador. Faça a revisão da semana selecionada.</p>
+  </section>
+
+  <footer>Os links levam aos temas de problemas do Lichess. Quando um motivo não tem uma categoria isolada, o link abre o tema oficial mais próximo ou a lista geral. O progresso novo é salvo separadamente; os registros do plano antigo de 30 dias não são apagados.</footer>
+</main>
+<script>
+const weeks = [
+ {name:"Peças penduradas e sem defesa",desc:"Reconheça peças indefesas ou insuficientemente defendidas e calcule se podem ser capturadas.",links:[["Peça pendurada","hangingPiece"]]},
+ {name:"Garfos e ataques duplos",desc:"Procure lances que atacam duas ou mais peças, casas ou ameaças ao mesmo tempo.",links:[["Garfo (ou duplo)","fork"]]},
+ {name:"Cravadas",desc:"Identifique peças que não podem sair da linha sem expor algo mais valioso, especialmente o rei.",links:[["Cravada","pin"]]},
+ {name:"Espetadas e ataques de raio X",desc:"Treine ataques em linha: atingir uma peça valiosa para alcançar o alvo atrás dela ou atacar através de uma peça.",links:[["Espetada","skewer"],["Raio X","xRayAttack"]]},
+ {name:"Ataques descobertos e xeque duplo",desc:"Perceba quando mover uma peça revela o ataque de outra; procure também os xeques simultâneos.",links:[["Ataque descoberto","discoveredAttack"],["Xeque duplo","doubleCheck"]]},
+ {name:"Eliminação do defensor",desc:"Remova, troque ou capture a peça que sustenta a defesa de um alvo importante.",links:[["Capture o defensor","capturingDefender"]]},
+ {name:"Peças sobrecarregadas",desc:"Encontre peças que têm mais tarefas defensivas do que conseguem cumprir. O tema pode aparecer junto com desvio.",links:[["Desvio / sobrecarga","deflection"]]},
+ {name:"Desvio e atração",desc:"Desvie uma peça de sua função ou atraia o adversário para uma casa onde uma combinação funciona.",links:[["Desvio","deflection"],["Atração","attraction"]]},
+ {name:"Interferência e desobstrução",desc:"Interrompa a coordenação de peças adversárias ou libere uma linha, coluna ou diagonal para criar uma ameaça.",links:[["Interferência","interference"],["Desobstrução","clearance"]]},
+ {name:"Peças presas e restrição",desc:"Identifique peças sem casas seguras ou com mobilidade limitada e explore sua vulnerabilidade.",links:[["Peça presa","trappedPiece"]]},
+ {name:"Lance intermediário",desc:"Antes de fazer a recaptura ou resposta esperada, procure um xeque, captura ou ameaça mais forte.",links:[["Lance intermediário","intermezzo"]]},
+ {name:"Sacrifícios táticos",desc:"Calcule sacrifícios de material que levam a ganho concreto, ataque decisivo ou mate.",links:[["Sacrifício","sacrifice"]]},
+ {name:"Ataques ao rei e rei exposto",desc:"Observe a segurança do rei, a quantidade de defensores e as linhas abertas ao redor dele.",links:[["Rei exposto","exposedKing"],["Ataque na ala do rei","kingsideAttack"]]},
+ {name:"Combinações com vários motivos",desc:"Misture padrões já estudados. O objetivo é reconhecer a combinação sem saber previamente qual motivo procurar.",links:[["Problemas misturados","healthyMix"]]},
+ {name:"Defesa tática e contra-ataques",desc:"Procure o único lance que salva a posição, neutraliza uma ameaça ou cria um contra-ataque.",links:[["Movimento defensivo","defensiveMove"]]},
+ {name:"Mate na última fileira e padrões básicos",desc:"Treine mates com o rei preso na fileira inicial e reconheça padrões básicos de coordenação.",links:[["Mate na última fileira","backRankMate"],["Mate em um","mateIn1"]]},
+ {name:"Padrões de mate: Anastasia, Árabe e sufocado",desc:"Estude padrões de mate com torre e cavalo, além do mate sufocado. Use a lista de temas para localizar cada padrão.",links:[["Mate de Anastasia","anastasiaMate"],["Mate Árabe","arabianMate"],["Mate sufocado","smotheredMate"]]},
+ {name:"Mate em 2 e combinações de mate",desc:"Calcule sequências forçadas de mate em dois lances, considerando as melhores defesas do adversário.",links:[["Mate em 2","mateIn2"]]},
+ {name:"Táticas com peões e promoção",desc:"Treine peões avançados, corridas de peões, promoção e recursos de subpromoção.",links:[["Peão avançado","advancedPawn"],["Promoção","promotion"],["Final de peões","pawnEndgame"]]},
+ {name:"Táticas de finais e revisão geral",desc:"Aplique cálculo tático em posições simplificadas e revise os motivos que ainda causam dificuldade.",links:[["Problemas de final","endgame"],["Problemas misturados","healthyMix"]]}
+];
+const $=id=>document.getElementById(id);
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const dateFromISO=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const addDays=(date,n)=>{const d=new Date(date);d.setDate(d.getDate()+n);return d};
+const dayDiff=(a,b)=>Math.floor((Date.UTC(a.getFullYear(),a.getMonth(),a.getDate())-Date.UTC(b.getFullYear(),b.getMonth(),b.getDate()))/86400000);
+const storeKey="chess20Progress";
+let startDate=localStorage.getItem("chess20StartDate")||todayISO();
+let progress=JSON.parse(localStorage.getItem(storeKey)||"{}");
+let selectedWeek=1;
+let selectedDay=0;
+function save(){localStorage.setItem(storeKey,JSON.stringify(progress))}
+function dayKey(week,day){return `${week}-${day}`}
+function getWeekData(w){return progress[w]||(progress[w]={days:{},review:{}})}
+function currentPosition(){
+ const diff=dayDiff(dateFromISO(todayISO()),dateFromISO(startDate));
+ return {week:Math.floor(diff/7)+1,day:((diff%7)+7)%7};
+}
+function render(){
+ const pos=currentPosition();
+ if(!selectedWeek)selectedWeek=Math.max(1,Math.min(20,pos.week));
+ selectedWeek=Math.max(1,Math.min(20,selectedWeek));
+ const lesson=weeks[selectedWeek-1], data=getWeekData(selectedWeek);
+ const isSunday=selectedDay===6;
+ const shownDate=addDays(dateFromISO(startDate),(selectedWeek-1)*7+selectedDay);
+ $("weekLabel").textContent=`Semana ${selectedWeek} de 20`;
+ $("dayLabel").textContent=isSunday?"Dia de revisão":`Dia ${selectedDay+1} de 6`;
+ $("dateLabel").textContent=shownDate.toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"});
+ $("theme").textContent=lesson.name;
+ $("description").textContent=isSunday?"Hoje é dia de revisão: resolva 5 a 10 exercícios misturados e reveja os erros da semana.":lesson.desc;
+ $("dailyGoal").textContent=isSunday?"Meta de hoje: 5 a 10 exercícios misturados":"Meta de hoje: 15 exercícios";
+ const done=!!data.days[selectedDay];
+ $("dayStatus").textContent=done?"Concluído":"Pendente";
+ $("completeDay").hidden=isSunday;
+ $("completeSunday").hidden=!isSunday;
+ $("completeDay").textContent=done?"Desmarcar treino concluído":"Marcar treino de hoje como concluído ✓";
+ $("completeSunday").textContent=data.review.sunday?"Revisão de domingo concluída ✓":"Marcar revisão concluída ✓";
+ $("links").innerHTML="";
+ lesson.links.forEach(([label,slug])=>{
+   const a=document.createElement("a");a.className="btn primary";a.href=`https://lichess.org/training/${slug}`;a.target="_blank";a.rel="noopener";a.textContent=`${label} ↗`; $("links").append(a);
+ });
+ const completedDays=Object.values(data.days).filter(Boolean).length;
+ $("weekProgress").textContent=`${completedDays} de 6 dias concluídos`;
+ $("weekBar").style.width=`${completedDays/6*100}%`;
+ const total=Object.values(progress).reduce((sum,w)=>sum+Object.values(w.days||{}).filter(Boolean).length,0);
+ $("totalProgress").textContent=`${total} de 120 dias`;
+ $("reviewMixed").checked=!!data.review.mixed;
+ $("reviewErrors").checked=!!data.review.errors;
+ $("reviewGames").checked=!!data.review.games;
+ $("weekList").innerHTML="";
+ weeks.forEach((w,i)=>{
+   const n=i+1, wd=getWeekData(n), count=Object.values(wd.days).filter(Boolean).length;
+   const el=document.createElement("div");el.className="item"+(n===selectedWeek?" current":"")+(count===6?" done":"");
+   const num=document.createElement("span");num.className="num";num.textContent=String(n).padStart(2,"0");
+   const name=document.createElement("span");name.className="name";name.textContent=w.name;
+   const state=document.createElement("span");state.className="small";state.textContent=`${count}/6 dias`;
+   const btn=document.createElement("button");btn.className="secondary";btn.textContent="Ver";btn.addEventListener("click",()=>{selectedWeek=n;selectedDay=0;render();window.scrollTo({top:0,behavior:"smooth"})});
+   el.append(num,name,state,btn);$("weekList").append(el);
+ });
+}
+$("completeDay").addEventListener("click",()=>{const d=getWeekData(selectedWeek);d.days[selectedDay]=!d.days[selectedDay];save();render()});
+$("completeSunday").addEventListener("click",()=>{const d=getWeekData(selectedWeek);d.review.sunday=!d.review.sunday;save();render()});
+["reviewMixed","reviewErrors","reviewGames"].forEach(id=>$(id).addEventListener("change",e=>{const d=getWeekData(selectedWeek);const key={reviewMixed:"mixed",reviewErrors:"errors",reviewGames:"games"}[id];d.review[key]=e.target.checked;save()}));
+$("startDate").value=startDate;
+$("startDate").addEventListener("change",e=>{if(!e.target.value)return;startDate=e.target.value;localStorage.setItem("chess20StartDate",startDate);selectedWeek=1;selectedDay=0;render()});
+$("today").addEventListener("click",()=>{startDate=todayISO();localStorage.setItem("chess20StartDate",startDate);$("startDate").value=startDate;selectedWeek=1;selectedDay=0;render()});
+const pos=currentPosition();
+selectedWeek=Math.max(1,Math.min(20,pos.week));
+selectedDay=pos.day;
+render();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(error=>console.error("Erro no Service Worker:",error));});}
+</script>
+</body>
+</html>
